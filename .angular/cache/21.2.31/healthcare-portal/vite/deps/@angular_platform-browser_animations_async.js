@@ -1,8 +1,8 @@
 import {
   DomRendererFactory2
-} from "./chunk-UFCRI4D4.js";
-import "./chunk-I32TWGCZ.js";
-import "./chunk-WSJK5NGB.js";
+} from "./chunk-2WHPMP7E.js";
+import "./chunk-75B5W3C5.js";
+import "./chunk-JO4UDMYW.js";
 import {
   ANIMATION_MODULE_TYPE,
   Injectable,
@@ -22,8 +22,8 @@ import {
   makeEnvironmentProviders,
   ɵɵdefineInjectable
 } from "./chunk-DNNGEZIH.js";
-import "./chunk-GP4CBBHL.js";
 import "./chunk-D2PUDICK.js";
+import "./chunk-GP4CBBHL.js";
 import "./chunk-EFGXYNOZ.js";
 import "./chunk-XSXJULYR.js";
 
@@ -53,7 +53,7 @@ var AsyncAnimationRendererFactory = class _AsyncAnimationRendererFactory {
     this._engine?.flush();
   }
   loadImpl() {
-    const loadFn = () => this.moduleImpl ?? import("./browser-OABRNUXQ.js").then((m) => m);
+    const loadFn = () => this.moduleImpl ?? import("./browser-NSWWH2DI.js").then((m) => m);
     let moduleImplPromise;
     if (this.loadingSchedulerFn) {
       moduleImplPromise = this.loadingSchedulerFn(loadFn);

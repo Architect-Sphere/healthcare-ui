@@ -2,23 +2,23 @@ import {
   ObserversModule,
   SharedResizeObserver,
   _IdGenerator
-} from "./chunk-F32KOIKX.js";
-import {
-  _animationsDisabled
-} from "./chunk-OB4PJ3Q4.js";
+} from "./chunk-3FXXTWRN.js";
 import {
   coerceBooleanProperty
 } from "./chunk-GOKLOFGX.js";
 import {
-  Platform
-} from "./chunk-ZIDNK7JD.js";
+  _animationsDisabled
+} from "./chunk-JHNS4YLI.js";
 import {
-  NgTemplateOutlet
-} from "./chunk-I32TWGCZ.js";
+  Platform
+} from "./chunk-F7N5MBWR.js";
 import {
   BidiModule,
   Directionality
 } from "./chunk-TML56SE7.js";
+import {
+  NgTemplateOutlet
+} from "./chunk-75B5W3C5.js";
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -1447,4 +1447,4 @@ export {
   MatFormField,
   MatFormFieldModule
 };
-//# sourceMappingURL=chunk-L627YBF6.js.map
+//# sourceMappingURL=chunk-QZJPPFB2.js.map

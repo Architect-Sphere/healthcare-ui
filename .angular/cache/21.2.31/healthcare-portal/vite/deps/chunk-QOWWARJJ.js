@@ -1,6 +1,6 @@
 import {
   _ViewRepeaterOperation
-} from "./chunk-OQY6QBOM.js";
+} from "./chunk-2A6WDL3N.js";
 import {
   Injectable,
   setClassMetadata
@@ -228,7 +228,7 @@ var _DisposeViewRepeaterStrategy = class {
 };
 
 export {
-  _DisposeViewRepeaterStrategy,
-  SelectionModel
+  SelectionModel,
+  _DisposeViewRepeaterStrategy
 };
-//# sourceMappingURL=chunk-Y3GCT4WZ.js.map
+//# sourceMappingURL=chunk-QOWWARJJ.js.map

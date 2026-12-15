@@ -1,6 +1,6 @@
 import {
   getDOM
-} from "./chunk-WSJK5NGB.js";
+} from "./chunk-JO4UDMYW.js";
 import {
   APP_ID,
   CSP_NONCE,
@@ -717,4 +717,4 @@ export {
   REMOVE_STYLES_ON_COMPONENT_DESTROY,
   DomRendererFactory2
 };
-//# sourceMappingURL=chunk-UFCRI4D4.js.map
+//# sourceMappingURL=chunk-2WHPMP7E.js.map

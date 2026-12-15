@@ -5,21 +5,21 @@ import {
   EventManager,
   EventManagerPlugin,
   SharedStylesHost
-} from "./chunk-UFCRI4D4.js";
+} from "./chunk-2WHPMP7E.js";
 import {
   withHttpTransferCache
-} from "./chunk-ELHXKGGJ.js";
+} from "./chunk-WBCWG2PJ.js";
 import {
   CommonModule,
   PLATFORM_BROWSER_ID
-} from "./chunk-I32TWGCZ.js";
+} from "./chunk-75B5W3C5.js";
 import {
   DomAdapter,
   XhrFactory,
   getDOM,
   parseCookieValue,
   setRootDomAdapter
-} from "./chunk-WSJK5NGB.js";
+} from "./chunk-JO4UDMYW.js";
 import {
   ApplicationModule,
   ApplicationRef,
@@ -1071,4 +1071,4 @@ export {
   provideClientHydration,
   VERSION
 };
-//# sourceMappingURL=chunk-JIO5HXKD.js.map
+//# sourceMappingURL=chunk-LBTI37DI.js.map

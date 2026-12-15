@@ -1,6 +1,6 @@
 import {
   isPlatformBrowser
-} from "./chunk-I32TWGCZ.js";
+} from "./chunk-75B5W3C5.js";
 import {
   Injectable,
   PLATFORM_ID,
@@ -55,7 +55,7 @@ function coerceArray(value) {
 }
 
 export {
-  Platform,
-  coerceArray
+  coerceArray,
+  Platform
 };
-//# sourceMappingURL=chunk-ZIDNK7JD.js.map
+//# sourceMappingURL=chunk-F7N5MBWR.js.map
