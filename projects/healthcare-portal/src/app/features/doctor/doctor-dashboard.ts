@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, computed } from '@angular/core';
+import { Component, OnInit, OnDestroy, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormControl, FormGroup, FormArray, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
@@ -57,7 +57,92 @@ import { MatTabsModule } from '@angular/material/tabs';
       </header>
 
       <main class="content">
-        <mat-tab-group class="dashboard-tabs" dynamicHeight>
+        <mat-tab-group class="dashboard-tabs" dynamicHeight [selectedIndex]="selectedTabIndex()" (selectedIndexChange)="selectedTabIndex.set($event)">
+          
+          <!-- Tab 0: Doctor Overview -->
+          <mat-tab label="Overview">
+            <div class="doctor-overview">
+              <section class="welcome-banner">
+                <div class="welcome-doctor">
+                  <div class="doctor-avatar">
+                    <mat-icon>medical_services</mat-icon>
+                  </div>
+                  <div>
+                    <p class="welcome-label">Welcome back</p>
+                    <h1>Dr. {{ doctorName() || 'Doctor' }}</h1>
+                    <p>{{ doctor()?.specialty?.name || 'Healthcare Practitioner' }}</p>
+                  </div>
+                </div>
+                <div class="today-controls" aria-label="Current date and time">
+                  <div class="today-control">
+                    <mat-icon>calendar_today</mat-icon>
+                    <span>{{ currentDateTime() | date:'fullDate' }}</span>
+                  </div>
+                  <div class="today-control">
+                    <mat-icon>schedule</mat-icon>
+                    <span>{{ currentDateTime() | date:'shortTime' }}</span>
+                  </div>
+                </div>
+              </section>
+
+              <section class="summary-grid">
+                <article class="summary-card">
+                  <div class="summary-icon patient"><mat-icon>groups</mat-icon></div>
+                  <div>
+                    <span>Appointments</span>
+                    <strong>{{ appointments().length }}</strong>
+                    <small>{{ upcomingAppointmentCount() }} upcoming</small>
+                  </div>
+                </article>
+                <article class="summary-card">
+                  <div class="summary-icon schedule"><mat-icon>event_available</mat-icon></div>
+                  <div>
+                    <span>Available Slots</span>
+                    <strong>{{ availableSlotCount() }}</strong>
+                    <small>{{ slots().length }} total slots</small>
+                  </div>
+                </article>
+                <article class="summary-card">
+                  <div class="summary-icon invoice"><mat-icon>receipt_long</mat-icon></div>
+                  <div>
+                    <span>Invoices</span>
+                    <strong>{{ invoices().length }}</strong>
+                    <small>{{ pendingInvoiceCount() }} pending</small>
+                  </div>
+                </article>
+                <article class="summary-card">
+                  <div class="summary-icon report"><mat-icon>description</mat-icon></div>
+                  <div>
+                    <span>Medical Reports</span>
+                    <strong>{{ reports().length }}</strong>
+                    <small>Clinical records</small>
+                  </div>
+                </article>
+              </section>
+
+              <section class="quick-actions">
+                <h2>Quick Actions</h2>
+                <div class="quick-action-grid">
+                  <button type="button" (click)="openTab(2)"><mat-icon>event_available</mat-icon><span>Manage Slots</span></button>
+                  <button type="button" (click)="openTab(3)"><mat-icon>calendar_month</mat-icon><span>Appointments</span></button>
+                  <button type="button" (click)="openTab(4)"><mat-icon>payments</mat-icon><span>Issue Invoice</span></button>
+                  <button type="button" (click)="openTab(5)"><mat-icon>medication</mat-icon><span>Write Prescription</span></button>
+                  <button type="button" (click)="openTab(6)"><mat-icon>assignment</mat-icon><span>Clinical Report</span></button>
+                </div>
+              </section>
+
+              <section class="overview-grid">
+                <hl-card title="Upcoming Appointments" subtitle="Your next scheduled patient visits.">
+                  <hl-table
+                    [columns]="overviewAppointmentColumns"
+                    [data]="upcomingAppointments()"
+                    [loading]="loadingAppointments()"
+                    noDataMessage="No upcoming appointments."
+                  ></hl-table>
+                </hl-card>
+              </section>
+            </div>
+          </mat-tab>
           
           <!-- Tab 1: Profile Management -->
           <mat-tab label="My Profile">
@@ -935,6 +1020,147 @@ import { MatTabsModule } from '@angular/material/tabs';
       font-size: 0.7rem;
       color: #94a3b8;
     }
+
+    .doctor-overview {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding-top: 16px;
+    }
+    .welcome-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      min-height: 150px;
+      padding: 24px 28px;
+      border-radius: 16px;
+      color: #fff;
+      background: linear-gradient(135deg, #0f766e 0%, #2563eb 100%);
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.16);
+    }
+    .welcome-doctor {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .doctor-avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.18);
+      border: 3px solid rgba(255, 255, 255, 0.75);
+    }
+    .doctor-avatar mat-icon {
+      width: 38px;
+      height: 38px;
+      font-size: 38px;
+    }
+    .welcome-label {
+      margin: 0 0 4px;
+      opacity: 0.86;
+    }
+    .welcome-doctor h1 {
+      margin: 0 0 6px;
+      font-size: 1.75rem;
+    }
+    .welcome-doctor p:last-child {
+      margin: 0;
+    }
+    .today-controls {
+      display: flex;
+      gap: 10px;
+    }
+    .today-control {
+      min-width: 150px;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      color: #334155;
+      background: #fff;
+      font-size: 0.875rem;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .summary-card {
+      min-height: 120px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 18px;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+    .summary-card > div:last-child {
+      display: flex;
+      flex-direction: column;
+    }
+    .summary-card span {
+      color: #64748b;
+      font-size: 0.875rem;
+    }
+    .summary-card strong {
+      margin: 4px 0;
+      color: #0f172a;
+      font-size: 1.75rem;
+    }
+    .summary-card small {
+      color: #64748b;
+    }
+    .summary-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+    }
+    .summary-icon.patient { color: #2563eb; background: #eff6ff; }
+    .summary-icon.schedule { color: #0f766e; background: #ecfdf5; }
+    .summary-icon.invoice { color: #7c3aed; background: #f5f3ff; }
+    .summary-icon.report { color: #db2777; background: #fdf2f8; }
+    .quick-actions h2 {
+      margin: 0 0 12px;
+      font-size: 1.15rem;
+    }
+    .quick-action-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .quick-action-grid button {
+      min-height: 72px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      color: #334155;
+      background: #fff;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .quick-action-grid button:hover {
+      border-color: #3b82f6;
+      color: #2563eb;
+      background: #eff6ff;
+    }
+    .overview-grid {
+      min-width: 0;
+    }
     
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(4px); }
@@ -943,6 +1169,22 @@ import { MatTabsModule } from '@angular/material/tabs';
     @media (max-width: 992px) {
       .grid {
         grid-template-columns: 1fr;
+      }
+      .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .quick-action-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .welcome-banner {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+      .today-controls {
+        width: 100%;
+      }
+      .today-control {
+        flex: 1;
       }
       .form-row {
         grid-template-columns: 1fr;
@@ -953,9 +1195,24 @@ import { MatTabsModule } from '@angular/material/tabs';
         text-align: center;
       }
     }
+    @media (max-width: 600px) {
+      .summary-grid,
+      .quick-action-grid {
+        grid-template-columns: 1fr;
+      }
+      .today-controls {
+        flex-direction: column;
+      }
+      .today-control {
+        width: 100%;
+      }
+      .welcome-banner {
+        padding: 20px;
+      }
+    }
   `]
 })
-export class DoctorDashboardComponent implements OnInit {
+export class DoctorDashboardComponent implements OnInit, OnDestroy {
   profileForm = new FormGroup({
     phone: new FormControl('', Validators.required),
     consultationFee: new FormControl<number>(100, [Validators.required, Validators.min(0)]),
@@ -1052,6 +1309,9 @@ export class DoctorDashboardComponent implements OnInit {
   loadingReports = signal(false);
 
   showNotificationsDropdown = signal(false);
+  selectedTabIndex = signal(0);
+  currentDateTime = signal(new Date());
+  private clockTimer?: ReturnType<typeof setInterval>;
 
   minimumSlotDate = new Date().toISOString().split('T')[0];
 
@@ -1059,6 +1319,19 @@ export class DoctorDashboardComponent implements OnInit {
     const user = this.authService.currentUser();
     return user ? `${user.firstName} ${user.lastName}` : '';
   });
+
+  availableSlotCount = computed(() => this.slots().filter(slot => !slot.isBooked).length);
+  upcomingAppointmentCount = computed(() => this.upcomingAppointments().length);
+  pendingInvoiceCount = computed(() => this.invoices().filter(invoice =>
+    String(invoice.status || '').toLowerCase() !== 'paid'
+  ).length);
+  upcomingAppointments = computed(() => this.appointments()
+    .filter(appointment => {
+      if (!appointment.appointmentDate) return false;
+      return new Date(appointment.appointmentDate).getTime() >= Date.now();
+    })
+    .sort((a, b) => new Date(a.appointmentDate!).getTime() - new Date(b.appointmentDate!).getTime())
+    .slice(0, 5));
 
   // Notifications bell integrations using getters to prevent early-use compiler errors
   get notifications() {
@@ -1078,6 +1351,12 @@ export class DoctorDashboardComponent implements OnInit {
     { key: 'patientName', label: 'Patient Name' },
     { key: 'appointmentDate', label: 'Appointment Date', type: 'date' },
     { key: 'notes', label: 'Reason / Notes' },
+    { key: 'status', label: 'Status' }
+  ];
+
+  overviewAppointmentColumns: HlTableColumn[] = [
+    { key: 'patientName', label: 'Patient' },
+    { key: 'appointmentDate', label: 'Date & Time', type: 'datetime' },
     { key: 'status', label: 'Status' }
   ];
 
@@ -1118,6 +1397,17 @@ export class DoctorDashboardComponent implements OnInit {
   ngOnInit(): void {
     this.loadSpecialties();
     this.loadProfile();
+    this.clockTimer = setInterval(() => this.currentDateTime.set(new Date()), 30_000);
+  }
+
+  ngOnDestroy(): void {
+    if (this.clockTimer) {
+      clearInterval(this.clockTimer);
+    }
+  }
+
+  openTab(index: number): void {
+    this.selectedTabIndex.set(index);
   }
 
   getControl(name: string): FormControl {
@@ -1126,6 +1416,17 @@ export class DoctorDashboardComponent implements OnInit {
 
   getSlotControl(name: string): FormControl {
     return this.slotForm.get(name) as FormControl;
+  }
+
+  private toIsoDate(value: unknown): string {
+    if (!value) return '';
+    if (value instanceof Date) {
+      const year = value.getFullYear();
+      const month = String(value.getMonth() + 1).padStart(2, '0');
+      const day = String(value.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+    return String(value);
   }
 
   formatTime(hour: number, minute: number): string {
@@ -1335,13 +1636,13 @@ export class DoctorDashboardComponent implements OnInit {
     const val = this.slotForm.value;
     const user = this.authService.currentUser()!;
     
-    const [year, month, day] = (val.date || '').split('-').map(Number);
+    const date = this.toIsoDate(val.date);
+    const [year, month, day] = date.split('-').map(Number);
     const [startH, startM] = (val.startTime || '').split(':').map(Number);
     const [endH, endM] = (val.endTime || '').split(':').map(Number);
 
     const startTime = this.formatTime(startH, startM);
     const endTime = this.formatTime(endH, endM);
-    const date = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
     const startDate = new Date(year, month - 1, day, startH, startM);
     const endDate = new Date(year, month - 1, day, endH, endM);
 

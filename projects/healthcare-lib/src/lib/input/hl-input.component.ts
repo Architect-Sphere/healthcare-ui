@@ -37,7 +37,7 @@ import { MatIconModule } from '@angular/material/icon';
         <mat-icon>{{ showPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
       </button>
 
-      <mat-icon matSuffix *ngIf="suffixIcon && type !== 'password'" class="hl-input-icon">{{ suffixIcon }}</mat-icon>
+      <mat-icon matSuffix *ngIf="suffixIcon && type !== 'password' && type !== 'date'" class="hl-input-icon">{{ suffixIcon }}</mat-icon>
 
       <mat-error *ngIf="control.invalid && control.touched">
         {{ getErrorMessage() }}
@@ -57,6 +57,7 @@ import { MatIconModule } from '@angular/material/icon';
       color: rgba(0, 0, 0, 0.54);
     }
     input[type="date"]::-webkit-calendar-picker-indicator,
+    input[type="datetime-local"]::-webkit-calendar-picker-indicator,
     input[type="time"]::-webkit-calendar-picker-indicator {
       opacity: 1;
       cursor: pointer;
@@ -69,7 +70,7 @@ import { MatIconModule } from '@angular/material/icon';
 export class HlInputComponent {
   @Input() label = '';
   @Input() placeholder = '';
-  @Input() type: 'text' | 'password' | 'email' | 'number' | 'date' | 'time' | 'tel' = 'text';
+  @Input() type: 'text' | 'password' | 'email' | 'number' | 'date' | 'datetime-local' | 'time' | 'tel' = 'text';
   @Input() control = new FormControl();
   @Input() required = false;
   @Input() readonly = false;
@@ -77,8 +78,17 @@ export class HlInputComponent {
   @Input() suffixIcon?: string;
   @Input() min?: string;
   @Input() max?: string;
+  @Input() startAt?: Date;
 
   showPassword = false;
+
+  get minDate(): Date | null {
+    return this.min ? new Date(`${this.min}T00:00:00`) : null;
+  }
+
+  get maxDate(): Date | null {
+    return this.max ? new Date(`${this.max}T00:00:00`) : null;
+  }
 
   getErrorMessage(): string {
     if (this.control.hasError('required')) {

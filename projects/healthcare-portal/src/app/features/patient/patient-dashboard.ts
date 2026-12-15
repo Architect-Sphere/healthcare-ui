@@ -103,6 +103,7 @@ import { MatTabsModule } from '@angular/material/tabs';
                       type="date"
                       [control]="getControl('dateOfBirth')"
                       [required]="true"
+                      [max]="maximumBirthDate"
                     ></hl-input>
 
                     <hl-select
@@ -842,6 +843,8 @@ export class PatientDashboardComponent implements OnInit {
 
   showNotificationsDropdown = signal(false);
 
+  maximumBirthDate = new Date().toISOString().split('T')[0];
+
   genderOptions = [
     { value: 'Male', label: 'Male' },
     { value: 'Female', label: 'Female' },
@@ -868,8 +871,8 @@ export class PatientDashboardComponent implements OnInit {
   ];
 
   slotColumns: HlTableColumn[] = [
-    { key: 'startTime', label: 'Start', type: 'date' },
-    { key: 'endTime', label: 'End', type: 'date' }
+    { key: 'startTime', label: 'Start', type: 'datetime' },
+    { key: 'endTime', label: 'End', type: 'datetime' }
   ];
 
   appointmentColumns: HlTableColumn[] = [
@@ -927,6 +930,17 @@ export class PatientDashboardComponent implements OnInit {
 
   getControl(name: string): FormControl {
     return this.profileForm.get(name) as FormControl;
+  }
+
+  private toIsoDate(value: unknown): string {
+    if (!value) return '';
+    if (value instanceof Date) {
+      const year = value.getFullYear();
+      const month = String(value.getMonth() + 1).padStart(2, '0');
+      const day = String(value.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+    return String(value);
   }
 
   getBookingControl(name: string): FormControl {
@@ -1201,7 +1215,7 @@ export class PatientDashboardComponent implements OnInit {
     const updatePayload: Patient = {
       ...pat,
       phone: formVal.phone || '',
-      dateOfBirth: formVal.dateOfBirth || '',
+      dateOfBirth: this.toIsoDate(formVal.dateOfBirth),
       gender: formVal.gender || '',
       address: formVal.address || '',
       medicalHistorySummary: formVal.medicalHistorySummary || ''
