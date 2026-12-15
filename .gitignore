@@ -1,7 +1,47 @@
-﻿bin/
+﻿# .NET build output
+bin/
 obj/
-dist/
-node_modules/
-.vscode/
+[Bb]in/
+[Oo]bj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
 
-`n.angular/
+# Angular / Node build output
+.angular/
+dist/
+tmp/
+out-tsc/
+bazel-out/
+node_modules/
+coverage/
+
+# Logs and local test output
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+testem.log
+TestResults/
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# IDE and editor files
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.idea/
+.history/
+.project
+.classpath
+.settings/
+
+# Operating-system files
+.DS_Store
+Thumbs.db
