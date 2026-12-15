@@ -28,7 +28,7 @@ export interface Prescription {
   providedIn: 'root'
 })
 export class PrescriptionService {
-  private readonly apiUrl = 'https://localhost:5001/api/prescriptions';
+  private readonly apiUrl = 'http://localhost:5000/api/prescriptions';
 
   constructor(private http: HttpClient) {}
 

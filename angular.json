@@ -122,6 +122,12 @@
             }
           },
           "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/healthcare-portal/tsconfig.spec.json"
+          }
         }
       }
     }

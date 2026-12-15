@@ -8,7 +8,7 @@ import { Member } from '../../domain/models/member.model';
 })
 export class MemberService {
   private http = inject(HttpClient);
-  private readonly apiUrl = 'https://localhost:5001/api/patients/patients';
+  private readonly apiUrl = 'http://localhost:5000/api/patients/patients';
 
   getById(id: string): Observable<Member> {
     return this.http.get<Member>(`${this.apiUrl}/${id}`);
@@ -16,5 +16,9 @@ export class MemberService {
 
   upsert(member: Member): Observable<Member> {
     return this.http.post<Member>(this.apiUrl, member);
+  }
+
+  delete(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 }

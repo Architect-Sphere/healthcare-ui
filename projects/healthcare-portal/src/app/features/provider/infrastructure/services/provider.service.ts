@@ -8,7 +8,7 @@ import { Specialty, Provider } from '../../domain/models/provider.model';
 })
 export class ProviderService {
   private http = inject(HttpClient);
-  private readonly apiUrl = 'https://localhost:5001/api/patients'; // Matches old endpoint mapping
+  private readonly apiUrl = 'http://localhost:5000/api/patients';
 
   getSpecialties(): Observable<Specialty[]> {
     return this.http.get<Specialty[]>(`${this.apiUrl}/specialties`);
@@ -29,5 +29,9 @@ export class ProviderService {
 
   upsertDoctor(doctor: Provider): Observable<Provider> {
     return this.http.post<Provider>(`${this.apiUrl}/doctors`, doctor);
+  }
+
+  deleteDoctor(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/doctors/${id}`);
   }
 }

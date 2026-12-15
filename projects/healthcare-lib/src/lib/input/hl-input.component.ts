@@ -22,6 +22,8 @@ import { MatIconModule } from '@angular/material/icon';
         [formControl]="control"
         [required]="required"
         [readonly]="readonly"
+        [attr.min]="min"
+        [attr.max]="max"
       />
 
       <button
@@ -54,17 +56,27 @@ import { MatIconModule } from '@angular/material/icon';
     .hl-password-toggle {
       color: rgba(0, 0, 0, 0.54);
     }
+    input[type="date"]::-webkit-calendar-picker-indicator,
+    input[type="time"]::-webkit-calendar-picker-indicator {
+      opacity: 1;
+      cursor: pointer;
+      width: 18px;
+      height: 18px;
+      filter: invert(25%);
+    }
   `]
 })
 export class HlInputComponent {
   @Input() label = '';
   @Input() placeholder = '';
-  @Input() type: 'text' | 'password' | 'email' | 'number' | 'date' | 'tel' = 'text';
+  @Input() type: 'text' | 'password' | 'email' | 'number' | 'date' | 'time' | 'tel' = 'text';
   @Input() control = new FormControl();
   @Input() required = false;
   @Input() readonly = false;
   @Input() prefixIcon?: string;
   @Input() suffixIcon?: string;
+  @Input() min?: string;
+  @Input() max?: string;
 
   showPassword = false;
 

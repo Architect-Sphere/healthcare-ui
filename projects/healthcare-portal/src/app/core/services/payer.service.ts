@@ -14,7 +14,7 @@ export interface Payer {
   providedIn: 'root'
 })
 export class PayerService {
-  private readonly apiUrl = 'https://localhost:5001/api/payers';
+  private readonly apiUrl = 'http://localhost:5000/api/payers';
 
   constructor(private http: HttpClient) {}
 

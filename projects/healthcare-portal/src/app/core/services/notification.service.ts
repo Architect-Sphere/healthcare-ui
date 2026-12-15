@@ -18,7 +18,7 @@ export interface Notification {
   providedIn: 'root'
 })
 export class NotificationService {
-  private readonly apiUrl = 'https://localhost:5001/api/notifications';
+  private readonly apiUrl = 'http://localhost:5000/api/notifications';
   private hubConnection: signalR.HubConnection | null = null;
   
   notifications = signal<Notification[]>([]);
@@ -63,7 +63,7 @@ export class NotificationService {
     
     // Connect directly to gateway routing /hub/notifications
     this.hubConnection = new signalR.HubConnectionBuilder()
-      .withUrl(`https://localhost:5001/hub/notifications?access_token=${token}&userId=${userId}`, {
+      .withUrl(`http://localhost:5000/hub/notifications?access_token=${token}&userId=${userId}`, {
         skipNegotiation: true,
         transport: signalR.HttpTransportType.WebSockets
       })

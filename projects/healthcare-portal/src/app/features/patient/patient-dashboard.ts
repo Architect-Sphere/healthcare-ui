@@ -131,6 +131,9 @@ import { MatTabsModule } from '@angular/material/tabs';
                       <hl-button type="submit" variant="flat" color="primary" [loading]="submitting()">
                         Save Changes
                       </hl-button>
+                      <hl-button type="button" variant="basic" color="warn" (onClick)="onDeleteProfile()" style="margin-left: 8px;">
+                        Delete Profile
+                      </hl-button>
                     </div>
                   </form>
                 </hl-card>
@@ -436,7 +439,7 @@ import { MatTabsModule } from '@angular/material/tabs';
 
                     <div *ngIf="selectedReport()?.fileUrl" class="detail-item" style="margin-top: 12px;">
                       <strong>Attachment File:</strong> <br/>
-                      <a [href]="'https://localhost:5001' + selectedReport()?.fileUrl" target="_blank" class="download-link" style="display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; padding: 10px 14px; background: #eff6ff; border-radius: 8px; font-weight: 600; text-decoration: none; color: #2563eb;">
+                      <a [href]="'http://localhost:5000' + selectedReport()?.fileUrl" target="_blank" class="download-link" style="display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; padding: 10px 14px; background: #eff6ff; border-radius: 8px; font-weight: 600; text-decoration: none; color: #2563eb;">
                         <mat-icon>file_download</mat-icon> Download/View PDF Report
                       </a>
                     </div>
@@ -1208,6 +1211,23 @@ export class PatientDashboardComponent implements OnInit {
       next: () => {
         this.submitting.set(false);
         this.loadProfile();
+      },
+      error: () => this.submitting.set(false)
+    });
+  }
+
+  onDeleteProfile(): void {
+    const patient = this.patient();
+    if (!patient || !window.confirm('Delete this patient profile? This cannot be undone.')) {
+      return;
+    }
+
+    this.submitting.set(true);
+    this.patientService.deletePatient(patient.id).subscribe({
+      next: () => {
+        this.submitting.set(false);
+        this.authService.logout();
+        this.router.navigate(['/login']);
       },
       error: () => this.submitting.set(false)
     });

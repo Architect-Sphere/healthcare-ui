@@ -10,7 +10,7 @@ import { AuthStore } from '../store/auth.store';
 export class AuthService {
   private http = inject(HttpClient);
   private store = inject(AuthStore);
-  private readonly apiUrl = 'https://localhost:5001/api/auth';
+  private readonly apiUrl = 'http://localhost:5000/api/auth';
 
   register(model: any): Observable<any> {
     return this.http.post(`${this.apiUrl}/register`, model);

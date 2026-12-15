@@ -38,7 +38,7 @@ export interface Patient {
   providedIn: 'root'
 })
 export class PatientService {
-  private readonly apiUrl = 'https://localhost:5001/api/patients';
+  private readonly apiUrl = 'http://localhost:5000/api/patients';
 
   constructor(private http: HttpClient) {}
 
@@ -73,5 +73,13 @@ export class PatientService {
 
   upsertPatient(patient: Patient): Observable<Patient> {
     return this.http.post<Patient>(`${this.apiUrl}/patients`, patient);
+  }
+
+  deletePatient(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/patients/${id}`);
+  }
+
+  deleteDoctor(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/doctors/${id}`);
   }
 }

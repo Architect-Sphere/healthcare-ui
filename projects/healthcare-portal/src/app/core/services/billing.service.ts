@@ -27,7 +27,7 @@ export interface Payment {
   providedIn: 'root'
 })
 export class BillingService {
-  private readonly apiUrl = 'https://localhost:5001/api/billing/invoices';
+  private readonly apiUrl = 'http://localhost:5000/api/billing/invoices';
 
   constructor(private http: HttpClient) {}
 

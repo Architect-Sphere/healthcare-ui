@@ -27,7 +27,7 @@ export interface NccnGuideline {
   providedIn: 'root'
 })
 export class DrugService {
-  private readonly apiUrl = 'https://localhost:5001/api/drugs';
+  private readonly apiUrl = 'http://localhost:5000/api/drugs';
 
   constructor(private http: HttpClient) {}
 

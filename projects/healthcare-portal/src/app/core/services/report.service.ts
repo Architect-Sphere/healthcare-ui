@@ -19,7 +19,7 @@ export interface MedicalReport {
   providedIn: 'root'
 })
 export class ReportService {
-  private readonly apiUrl = 'https://localhost:5001/api/reports';
+  private readonly apiUrl = 'http://localhost:5000/api/reports';
 
   constructor(private http: HttpClient) {}
 

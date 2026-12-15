@@ -44,7 +44,7 @@ export interface ClaimSubmission {
   providedIn: 'root'
 })
 export class ClaimService {
-  private readonly apiUrl = 'https://localhost:5001/api/claims';
+  private readonly apiUrl = 'http://localhost:5000/api/claims';
 
   constructor(private http: HttpClient) {}
 

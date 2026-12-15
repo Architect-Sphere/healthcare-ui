@@ -16,7 +16,7 @@ export interface AuditLog {
   providedIn: 'root'
 })
 export class AuditService {
-  private readonly apiUrl = 'https://localhost:5001/api/audit';
+  private readonly apiUrl = 'http://localhost:5000/api/audit';
 
   constructor(private http: HttpClient) {}
 

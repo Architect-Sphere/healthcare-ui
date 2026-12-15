@@ -28,7 +28,7 @@ export interface Appointment {
   providedIn: 'root'
 })
 export class AppointmentService {
-  private readonly apiUrl = 'https://localhost:5001/api/appointments';
+  private readonly apiUrl = 'http://localhost:5000/api/appointments';
 
   constructor(private http: HttpClient) {}
 
@@ -69,5 +69,9 @@ export class AppointmentService {
 
   cancelAppointment(id: string): Observable<any> {
     return this.http.post<any>(`${this.apiUrl}/${id}/cancel`, {});
+  }
+
+  deleteSlot(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/slots/${id}`);
   }
 }

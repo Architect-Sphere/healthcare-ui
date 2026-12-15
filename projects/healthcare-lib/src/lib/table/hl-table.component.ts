@@ -6,7 +6,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 export interface HlTableColumn {
   key: string;
   label: string;
-  type?: 'text' | 'currency' | 'date' | 'custom';
+  type?: 'text' | 'currency' | 'date' | 'datetime' | 'custom';
 }
 
 @Component({
@@ -26,6 +26,7 @@ export interface HlTableColumn {
             <ng-container [ngSwitch]="col.type">
               <span *ngSwitchCase="'currency'">{{ row[col.key] | currency }}</span>
               <span *ngSwitchCase="'date'">{{ row[col.key] | date:'mediumDate' }}</span>
+              <span *ngSwitchCase="'datetime'">{{ row[col.key] | date:'MMM d, y, h:mm a' }}</span>
               <span *ngSwitchCase="'custom'">
                 <ng-container *ngIf="customTemplates && customTemplates[col.key]">
                   <ng-container *ngTemplateOutlet="customTemplates[col.key]; context: { $implicit: row }"></ng-container>

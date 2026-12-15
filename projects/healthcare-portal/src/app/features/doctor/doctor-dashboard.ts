@@ -137,6 +137,9 @@ import { MatTabsModule } from '@angular/material/tabs';
                       <hl-button type="submit" variant="flat" color="primary" [loading]="submitting()">
                         Save Changes
                       </hl-button>
+                      <hl-button type="button" variant="basic" color="warn" (onClick)="onDeleteProfile()" style="margin-left: 8px;">
+                        Delete Profile
+                      </hl-button>
                     </div>
                   </form>
                 </hl-card>
@@ -156,23 +159,25 @@ import { MatTabsModule } from '@angular/material/tabs';
                       type="date"
                       [control]="getSlotControl('date')"
                       [required]="true"
+                      [min]="minimumSlotDate"
+                      prefixIcon="calendar_today"
                     ></hl-input>
 
                     <div class="form-row">
                       <hl-input
                         label="Start Time"
-                        type="text"
-                        placeholder="e.g. 09:00"
+                        type="time"
                         [control]="getSlotControl('startTime')"
                         [required]="true"
+                        prefixIcon="schedule"
                       ></hl-input>
 
                       <hl-input
                         label="End Time"
-                        type="text"
-                        placeholder="e.g. 09:30"
+                        type="time"
                         [control]="getSlotControl('endTime')"
                         [required]="true"
+                        prefixIcon="schedule"
                       ></hl-input>
                     </div>
 
@@ -194,7 +199,20 @@ import { MatTabsModule } from '@angular/material/tabs';
                     [loading]="loadingSlots()"
                     noDataMessage="No availability slots scheduled."
                     [customTemplates]="{ isBooked: bookedTemplate }"
+                    [actionsTemplate]="slotActionsTemplate"
                   ></hl-table>
+
+                  <ng-template #slotActionsTemplate let-row>
+                    <hl-button
+                      type="button"
+                      variant="basic"
+                      color="warn"
+                      [disabled]="row.isBooked"
+                      (onClick)="deleteSlot(row)"
+                    >
+                      Remove
+                    </hl-button>
+                  </ng-template>
                   
                   <ng-template #bookedTemplate let-row>
                     <span [ngClass]="['status-badge', row.isBooked ? 'badge-booked' : 'badge-available']">
@@ -528,7 +546,7 @@ import { MatTabsModule } from '@angular/material/tabs';
 
                     <div *ngIf="selectedReport()?.fileUrl" class="detail-item" style="margin-top: 12px;">
                       <strong>Diagnostic Attachment:</strong> <br/>
-                      <a [href]="'https://localhost:5001' + selectedReport()?.fileUrl" target="_blank" class="download-link" style="display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; padding: 10px 14px; background: #eff6ff; border-radius: 8px; font-weight: 600; text-decoration: none; color: #2563eb;">
+                      <a [href]="'http://localhost:5000' + selectedReport()?.fileUrl" target="_blank" class="download-link" style="display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; padding: 10px 14px; background: #eff6ff; border-radius: 8px; font-weight: 600; text-decoration: none; color: #2563eb;">
                         <mat-icon>file_download</mat-icon> Download/View Attachment
                       </a>
                     </div>
@@ -751,8 +769,9 @@ import { MatTabsModule } from '@angular/material/tabs';
       color: #ef4444;
     }
     .badge-available {
-      background: #dcfce7;
-      color: #22c55e;
+      background: #bbf7d0;
+      color: #166534;
+      border: 1px solid #86efac;
     }
     .badge-paid {
       background: #dcfce7;
@@ -1034,6 +1053,8 @@ export class DoctorDashboardComponent implements OnInit {
 
   showNotificationsDropdown = signal(false);
 
+  minimumSlotDate = new Date().toISOString().split('T')[0];
+
   doctorName = computed(() => {
     const user = this.authService.currentUser();
     return user ? `${user.firstName} ${user.lastName}` : '';
@@ -1048,8 +1069,8 @@ export class DoctorDashboardComponent implements OnInit {
   }
 
   slotColumns: HlTableColumn[] = [
-    { key: 'startTime', label: 'Start Time', type: 'date' },
-    { key: 'endTime', label: 'End Time', type: 'date' },
+    { key: 'startTime', label: 'Start', type: 'datetime' },
+    { key: 'endTime', label: 'End', type: 'datetime' },
     { key: 'isBooked', label: 'Status', type: 'custom' }
   ];
 
@@ -1105,6 +1126,10 @@ export class DoctorDashboardComponent implements OnInit {
 
   getSlotControl(name: string): FormControl {
     return this.slotForm.get(name) as FormControl;
+  }
+
+  formatTime(hour: number, minute: number): string {
+    return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
   }
 
   getBillingControl(name: string): FormControl {
@@ -1283,6 +1308,23 @@ export class DoctorDashboardComponent implements OnInit {
     });
   }
 
+  onDeleteProfile(): void {
+    const doctor = this.doctor();
+    if (!doctor || !window.confirm('Delete this doctor profile? This cannot be undone.')) {
+      return;
+    }
+
+    this.submitting.set(true);
+    this.patientService.deleteDoctor(doctor.id).subscribe({
+      next: () => {
+        this.submitting.set(false);
+        this.authService.logout();
+        this.router.navigate(['/login']);
+      },
+      error: () => this.submitting.set(false)
+    });
+  }
+
   onAddSlot(): void {
     if (this.slotForm.invalid || !this.doctor()) {
       this.slotForm.markAllAsTouched();
@@ -1297,14 +1339,23 @@ export class DoctorDashboardComponent implements OnInit {
     const [startH, startM] = (val.startTime || '').split(':').map(Number);
     const [endH, endM] = (val.endTime || '').split(':').map(Number);
 
+    const startTime = this.formatTime(startH, startM);
+    const endTime = this.formatTime(endH, endM);
+    const date = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
     const startDate = new Date(year, month - 1, day, startH, startM);
     const endDate = new Date(year, month - 1, day, endH, endM);
+
+    if (endDate <= startDate) {
+      alert('End time must be after start time.');
+      this.addingSlot.set(false);
+      return;
+    }
 
     const newSlot: AppointmentSlot = {
       doctorId: user.id,
       doctorName: `Dr. ${user.firstName} ${user.lastName}`,
-      startTime: startDate.toISOString(),
-      endTime: endDate.toISOString(),
+      startTime: `${date}T${startTime}:00`,
+      endTime: `${date}T${endTime}:00`,
       isBooked: false
     };
 
@@ -1318,6 +1369,22 @@ export class DoctorDashboardComponent implements OnInit {
         this.addingSlot.set(false);
         alert(err.error?.message || 'Failed to add availability slot.');
       }
+    });
+  }
+
+  deleteSlot(slot: AppointmentSlot): void {
+    if (slot.isBooked) {
+      alert('Booked slots cannot be removed.');
+      return;
+    }
+
+    if (!slot.id || !confirm('Remove this availability slot?')) {
+      return;
+    }
+
+    this.appointmentService.deleteSlot(slot.id).subscribe({
+      next: () => this.loadSlots(),
+      error: (err) => alert(err.error?.message || 'Failed to remove availability slot.')
     });
   }
 
