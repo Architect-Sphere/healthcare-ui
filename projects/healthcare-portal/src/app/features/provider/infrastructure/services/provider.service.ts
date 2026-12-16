@@ -2,13 +2,14 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Specialty, Provider } from '../../domain/models/provider.model';
+import { resolveHealthcareApiUrl } from '../../../../core/services/api-url';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ProviderService {
   private http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:5000/api/patients';
+  private readonly apiUrl = resolveHealthcareApiUrl('http://localhost:5000/api/patients'); // Matches old endpoint mapping
 
   getSpecialties(): Observable<Specialty[]> {
     return this.http.get<Specialty[]>(`${this.apiUrl}/specialties`);

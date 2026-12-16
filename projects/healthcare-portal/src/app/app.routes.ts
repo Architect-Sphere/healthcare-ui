@@ -1,31 +1,25 @@
 import { Routes } from '@angular/router';
-import { LoginComponent } from './features/auth/login';
-import { RegisterComponent } from './features/auth/register';
-import { MfaSetupComponent } from './features/mfa/mfa-setup';
-import { AdminDashboardComponent } from './features/admin/admin-dashboard';
-import { DoctorDashboardComponent } from './features/doctor/doctor-dashboard';
-import { PatientDashboardComponent } from './features/patient/patient-dashboard';
 import { authGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
-  { path: 'login', component: LoginComponent },
-  { path: 'register', component: RegisterComponent },
-  { path: 'mfa-setup', component: MfaSetupComponent, canActivate: [authGuard] },
+  { path: 'login', loadComponent: () => import('./features/auth/login').then(m => m.LoginComponent) },
+  { path: 'register', loadComponent: () => import('./features/auth/register').then(m => m.RegisterComponent) },
+  { path: 'mfa-setup', loadComponent: () => import('./features/mfa/mfa-setup').then(m => m.MfaSetupComponent), canActivate: [authGuard] },
   { 
     path: 'admin', 
-    component: AdminDashboardComponent, 
+    loadComponent: () => import('./features/admin/admin-dashboard').then(m => m.AdminDashboardComponent),
     canActivate: [authGuard], 
     data: { roles: ['Admin'] } 
   },
   { 
     path: 'doctor', 
-    component: DoctorDashboardComponent, 
+    loadComponent: () => import('./features/doctor/doctor-dashboard').then(m => m.DoctorDashboardComponent),
     canActivate: [authGuard], 
     data: { roles: ['Doctor'] } 
   },
   { 
     path: 'patient', 
-    component: PatientDashboardComponent, 
+    loadComponent: () => import('./features/patient/patient-dashboard').then(m => m.PatientDashboardComponent),
     canActivate: [authGuard], 
     data: { roles: ['Patient'] } 
   },

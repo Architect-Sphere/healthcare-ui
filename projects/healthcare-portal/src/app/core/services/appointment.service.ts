@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { resolveHealthcareApiUrl } from './api-url';
 
 export interface AppointmentSlot {
   id?: string;
@@ -28,7 +29,7 @@ export interface Appointment {
   providedIn: 'root'
 })
 export class AppointmentService {
-  private readonly apiUrl = 'http://localhost:5000/api/appointments';
+  private readonly apiUrl = resolveHealthcareApiUrl('http://localhost:5000/api/appointments');
 
   constructor(private http: HttpClient) {}
 

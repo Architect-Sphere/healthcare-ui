@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, tap, catchError, throwError } from 'rxjs';
 import { AuthResponse } from '../../domain/models/auth.model';
 import { AuthStore } from '../store/auth.store';
+import { resolveHealthcareApiUrl } from '../../../../core/services/api-url';
 
 @Injectable({
   providedIn: 'root'
@@ -10,7 +11,7 @@ import { AuthStore } from '../store/auth.store';
 export class AuthService {
   private http = inject(HttpClient);
   private store = inject(AuthStore);
-  private readonly apiUrl = 'http://localhost:5000/api/auth';
+  private readonly apiUrl = resolveHealthcareApiUrl('http://localhost:5000/api/auth');
 
   register(model: any): Observable<any> {
     return this.http.post(`${this.apiUrl}/register`, model);

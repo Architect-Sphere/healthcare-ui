@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { AuthService } from './auth.service';
+import { resolveHealthcareApiUrl } from './api-url';
 import * as signalR from '@microsoft/signalr';
 
 export interface Notification {
@@ -18,7 +19,7 @@ export interface Notification {
   providedIn: 'root'
 })
 export class NotificationService {
-  private readonly apiUrl = 'http://localhost:5000/api/notifications';
+  private readonly apiUrl = resolveHealthcareApiUrl('http://localhost:5000/api/notifications');
   private hubConnection: signalR.HubConnection | null = null;
   
   notifications = signal<Notification[]>([]);
@@ -63,7 +64,7 @@ export class NotificationService {
     
     // Connect directly to gateway routing /hub/notifications
     this.hubConnection = new signalR.HubConnectionBuilder()
-      .withUrl(`http://localhost:5000/hub/notifications?access_token=${token}&userId=${userId}`, {
+      .withUrl(resolveHealthcareApiUrl(`http://localhost:5000/hub/notifications?access_token=${token}&userId=${userId}`), {
         skipNegotiation: true,
         transport: signalR.HttpTransportType.WebSockets
       })

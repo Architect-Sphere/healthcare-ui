@@ -15,6 +15,7 @@ import { PayerService, Payer } from '../../core/services/payer.service';
 import { HlButtonComponent, HlInputComponent, HlSelectComponent, HlCardComponent, HlTableComponent, HlTableColumn } from 'healthcare-lib';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTabsModule } from '@angular/material/tabs';
+import { resolveHealthcareApiUrl } from '../../core/services/api-url';
 
 @Component({
   selector: 'app-doctor-dashboard',
@@ -631,7 +632,7 @@ import { MatTabsModule } from '@angular/material/tabs';
 
                     <div *ngIf="selectedReport()?.fileUrl" class="detail-item" style="margin-top: 12px;">
                       <strong>Diagnostic Attachment:</strong> <br/>
-                      <a [href]="'http://localhost:5000' + selectedReport()?.fileUrl" target="_blank" class="download-link" style="display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; padding: 10px 14px; background: #eff6ff; border-radius: 8px; font-weight: 600; text-decoration: none; color: #2563eb;">
+                      <a [href]="reportFileUrl(selectedReport()?.fileUrl)" target="_blank" class="download-link" style="display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; padding: 10px 14px; background: #eff6ff; border-radius: 8px; font-weight: 600; text-decoration: none; color: #2563eb;">
                         <mat-icon>file_download</mat-icon> Download/View Attachment
                       </a>
                     </div>
@@ -1213,6 +1214,10 @@ import { MatTabsModule } from '@angular/material/tabs';
   `]
 })
 export class DoctorDashboardComponent implements OnInit, OnDestroy {
+  reportFileUrl(fileUrl: string | undefined): string | null {
+    return fileUrl ? resolveHealthcareApiUrl(`http://localhost:5000${fileUrl}`) : null;
+  }
+
   profileForm = new FormGroup({
     phone: new FormControl('', Validators.required),
     consultationFee: new FormControl<number>(100, [Validators.required, Validators.min(0)]),

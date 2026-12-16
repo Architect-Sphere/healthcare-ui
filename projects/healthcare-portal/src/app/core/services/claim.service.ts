@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { resolveHealthcareApiUrl } from './api-url';
 
 export interface Claim {
   id?: string;
@@ -44,7 +45,7 @@ export interface ClaimSubmission {
   providedIn: 'root'
 })
 export class ClaimService {
-  private readonly apiUrl = 'http://localhost:5000/api/claims';
+  private readonly apiUrl = resolveHealthcareApiUrl('http://localhost:5000/api/claims');
 
   constructor(private http: HttpClient) {}
 
